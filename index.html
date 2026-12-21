@@ -229,7 +229,14 @@
           throw new Error(data.error?.message || 'Failed to get response from sdai.');
         }
 
-        const reply = data.output_text || data.outputs?.[0]?.text || data.candidates?.[0]?.content?.parts?.[0]?.text || 'No response generated.';
+        const reply =
+          data.output_text ||
+          data.outputs?.[0]?.text ||
+          data.outputs?.[0]?.content?.parts?.[0]?.text ||
+          data.outputs?.find(o => o.text)?.text ||
+          data.candidates?.[0]?.content?.parts?.[0]?.text ||
+          data.text ||
+          `Unexpected response: ${JSON.stringify(data)}`;
         loadingMsg.textContent = reply;
         conversationHistory.push({ role: 'model', parts: [{ text: reply }] });
       } catch (err) {
