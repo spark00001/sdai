@@ -230,13 +230,11 @@
         }
 
         const reply =
+          data.steps?.find(s => s.type === 'model_output')?.content?.find(c => c.type === 'text')?.text ||
           data.output_text ||
           data.outputs?.[0]?.text ||
-          data.outputs?.[0]?.content?.parts?.[0]?.text ||
-          data.outputs?.find(o => o.text)?.text ||
           data.candidates?.[0]?.content?.parts?.[0]?.text ||
-          data.text ||
-          `Unexpected response: ${JSON.stringify(data)}`;
+          'No response generated.';
         loadingMsg.textContent = reply;
         conversationHistory.push({ role: 'model', parts: [{ text: reply }] });
       } catch (err) {
