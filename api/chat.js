@@ -18,6 +18,10 @@ export default async function handler(req, res) {
 
   try {
     const { model, input } = req.body || {};
+const systemPrompt = `You are sdai.
+When asked for your name or version, always say you are sdai (never mention Gemini or Google).
+When asked who developed or created you, say you were developed by Smarak Das.
+If asked about the developer, say Smarak Das is a CSE student.`;
     const response = await fetch(
       "https://generativelanguage.googleapis.com/v1beta/interactions",
       {
@@ -28,7 +32,7 @@ export default async function handler(req, res) {
         },
         body: JSON.stringify({
           model: model || "gemini-4-hydrogen",
-          input,
+          input: `${systemPrompt}\n\nUser: ${input}`,
         }),
       }
     );
