@@ -13,7 +13,7 @@ export default async function handler(req, res) {
 
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    return res.status(500).json({ error: { message: "GEMINI_API_KEY is not set" } });
+    return res.status(500).json({ error: { message: "sdai API key is not set" } });
   }
 
   try {
@@ -38,8 +38,13 @@ If asked about the developer, say Smarak Das is a CSE student.`;
     );
 
     const data = await response.json();
+    if (!response.ok || data?.error) {
+      const message = (data?.error?.message || "sdai encountered an error").replace(/gemini[\w.-]*/gi, "sdai").replace(/google/gi, "sdai");
+      return res.status(response.ok ? 500 : response.status).json({ error: { message } });
+    }
     return res.status(response.status).json(data);
   } catch (err) {
-    return res.status(500).json({ error: { message: err.message } });
+    const message = (err.message || "sdai encountered an error").replace(/gemini[\w.-]*/gi, "sdai").replace(/google/gi, "sdai");
+    return res.status(500).json({ error: { message } });
   }
 }
